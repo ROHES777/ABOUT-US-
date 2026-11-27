@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
   :root {
@@ -720,14 +720,15 @@
     apiKey: "AIzaSyBLVSYGwY53ijBK7A5uvkGWDSsB-FP7gml",
     authDomain: "qrrohis.firebaseapp.com",
     projectId: "qrrohis",
+    databaseURL: "https://qrrohis-default-rtdb.asia-southeast1.firebasedatabase.app",
     storageBucket: "qrrohis.firebasestorage.app",
     messagingSenderId: "54992378348",
     appId: "1:54992378348:web:3e873aef0268429d7e08c9"
   };
   firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
+  const db = firebase.database();
   const storage = firebase.storage();
-  const DOC_REF = db.collection('rohisData').doc('main');
+  const DOC_REF = db.ref('rohisData/main');
 
   const ADMIN_PASSWORD = 'heheyaaa27';
   let isAdmin = false;
@@ -784,9 +785,9 @@
 
   async function loadData() {
     try {
-      const snap = await DOC_REF.get();
-      if (snap.exists) {
-        data = snap.data();
+      const snap = await DOC_REF.once('value');
+      if (snap.exists()) {
+        data = snap.val();
         if (!Array.isArray(data.pembina)) {
           data.pembina = [
             data.pembina || JSON.parse(JSON.stringify(DEFAULT_DATA.pembina[0]))
@@ -818,6 +819,7 @@
         ind.textContent = 'Tersimpan ✓';
         setTimeout(() => ind.classList.remove('show'), 1200);
       } catch (e) {
+        console.error('Firebase save gagal:', e);
         ind.textContent = 'Gagal simpan';
         showToast('Gagal menyimpan ke Firebase');
         setTimeout(() => ind.classList.remove('show'), 2000);
